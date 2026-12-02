@@ -76,23 +76,17 @@ Code: `virtual_space/client/static/index.html` (the widths of `#game-col` and `#
 
 ### WEB-1. Plain pages for the schedule, lecture notes, handouts and announcements
 
-**From:** Site PR 1.1 · **Status:** Decide (suggested: do) · **Size:** M · **Depends on:** none
+**From:** Site PR 1.1 · **Status:** Do this round · **Size:** M · **Depends on:** none
 
 **What changes.** The campus server serves five plain pages behind the same sign-in as the campus: a home page, the schedule, the readings, your handouts and the announcements. Each page is built on the server from the same function the campus uses, so the two can never disagree. The campus stays as it is, with a link each way.
 
-**Options.**
-
-- **A. Build the plain pages.** About a day. Students get course information on a phone, with a screen reader, and by a direct link they can bookmark. The pages reuse the page style and the data functions that exist. Nothing in the campus is taken away.
-- **B. Only improve the campus.** No new pages. Rely on the "Go to" menu (CAM-2), handouts from any room (OFF-1), announcements in every room (ANN-1), and a full phone layout (PAN-5). This keeps one way to do everything. It costs the full version of PAN-5, and the map itself still has no text alternative.
-- **C. Both.** A, plus the full phone layout of PAN-5. The most work, and two answers to the phone problem.
-
-**Suggested.** A. It is the cheaper way to reach phones and screen readers, and it is what the suggestion asked for. CAM-2, OFF-1 and ANN-1 are planned for this round in any case. With A in place, the smaller version of PAN-5 is enough.
+**Decision.** Build option A, the plain pages. Students can reach course information directly on phones and with a screen reader, using the same data as the campus.
 
 **How it should behave.**
 
-1. Five pages exist: `/home`, `/schedule`, `/readings`, `/handouts`, `/announcements`. The address of the site still opens the campus.
+1. Five pages exist: `/home`, `/schedule`, `/readings`, `/handouts`, `/announcements`. The site root redirects to `/home`. The campus opens at `/campus`. The address shared with students on the first day is `/home`.
 2. Every page works out who you are on the server, the same way the handout page does. If that fails, the page shows "Not signed in. Could not verify who you are." with status 401. On the deployed site no page takes a name, an address or a role from the link.
-3. Every page has the same top: a "Skip to content" link, the course title, the line "Signed in as" with your display name, and a menu with Home, Schedule, Readings, Handouts, Announcements and "Open the campus". The menu marks the current page. Your email address is not shown.
+3. Every page has the same top: a "Skip to content" link, the course title, the line "Signed in as" with your display name, and a menu with Home, Schedule, Readings, Handouts, Announcements and "Enter Virtual Campus", which links to `/campus`. The menu marks the current page. Your email address is not shown. The schedule and readings are available to anyone signed in, including someone not on the class roster.
 4. `/schedule` shows every class in date order in one table with the columns Date, Week, Topic, In class and Due. A class with nothing planned shows "not planned yet". The next class, by the "today" rule of section 06, carries the words "Next class" and can be reached at `/schedule#next`. A cancelled class shows the word "Cancelled" (the field comes from section 06). Past classes stay on the page.
 5. `/readings` shows the same readings, with the same titles, order and grouping as the Library shelf (LIB-1). Each row has the title as a link to the existing reading page, the format in words ("PDF", "HTML", "Markdown"), and a link with the text "Download".
 6. `/handouts` shows only your own handouts. Each row has the title as a link to the existing handout page, the chapter, and "2 of 5 sections graded" or "All 5 sections graded". A student with no office sees the titles without links and the note the campus already gives: "You are not on the class roster yet, so no version has been assigned to you. Tell the instructor." The instructor sees each handout with a "Preview" link and a "Feedback" link.
@@ -100,7 +94,7 @@ Code: `virtual_space/client/static/index.html` (the widths of `#game-col` and `#
 8. Announcement text is shown as typed, with the same small formatting the campus board applies (bold, inline code, links). HTML in the text is shown as text. If ANN-1 changes how announcement text looks, this page follows it.
 9. A page that needs the TA brain and cannot reach it still shows its top and menu, then one line: "The schedule is unavailable right now. Reload the page to try again." or "The reading list is unavailable right now. Reload the page to try again." The status is 502. The wait is at most 10 seconds.
 10. If handouts are switched off on the server, `/handouts` says "Handouts are unavailable right now." with status 503.
-11. Pages are complete without JavaScript. They are one column, fit a 320 px wide screen with no sideways scroll, and put wide tables in their own scroll box.
+11. Pages use a light background and dark text. They are complete without JavaScript, use one column, fit a 320 px wide screen with no sideways scroll, and put wide tables in their own scroll box.
 12. Pages work with a screen reader: one `h1` per page, headings in order, `header`, `nav` and `main` landmarks, a caption and column headers on the schedule table, link text that says where the link goes, and no meaning carried by color alone.
 13. The server tells the browser not to store `/home` and `/handouts`, since they hold one student's data.
 14. A link each way:
@@ -108,11 +102,12 @@ Code: `virtual_space/client/static/index.html` (the widths of `#game-col` and `#
     - When the window is narrower than the campus needs, the campus page shows a line at the top: "The campus needs a wider window. The course pages work on any screen." with a link "Open the course pages". If PAN-5 gives the campus a phone layout, PAN-5 decides whether this line stays.
     - The top line of a Markdown reading page and of a handout page gains a second link, "Course pages", next to "Back to the campus".
 15. A plain page is one request. It holds no live connection, takes no seat on the campus, and is not affected by the idle disconnect.
+16. After sign-in, a bookmarked plain-page address opens the requested page. It does not send the student back to the home page or campus.
 
 **Where in the code.** Everything is on the campus server. The TA brain is not changed.
 
 - New file `virtual_space/server/site.ts`. It holds `renderSitePage(title, bodyHtml, current, who)`, which builds the shared top, menu and page frame from `BASE_CSS` and `escapeHtml` in `virtual_space/server/render.ts`, and one function for each page body. It also holds the small text formatter for announcements, a server copy of what `renderRich` does in the campus page.
-- `virtual_space/server/index.ts`: five `GET` routes. Each calls `identify()` first.
+- `virtual_space/server/index.ts`: five `GET` routes. Each calls `identify()` first. Move the campus entry page to `/campus` and redirect the site root to `/home`. Keep asset, API and room connection paths working at the new campus address.
 
 | Page | Calls | Links to |
 |---|---|---|
@@ -133,6 +128,11 @@ Code: `virtual_space/client/static/index.html` (the widths of `#game-col` and `#
 
 - A new test script, `virtual_space/scripts/site-test.ts`, starts its own campus server with its own data folder and roster, as `handout-test.ts` does.
 - Each of the five pages returns status 200 and HTML for a roster student. Each contains exactly one `h1`, a `nav`, a `main`, and the "Skip to content" link.
+- The site root opens `/home`. Click "Enter Virtual Campus": the campus loads at `/campus`, movement and chat work, and "Course pages" opens `/home`.
+- A signed-in person outside the roster can open `/schedule` and `/readings`.
+- While signed out, open a bookmarked `/readings` address and sign in: `/readings` opens. Repeat with an assigned handout page and confirm that the requested handout opens.
+- By hand: use only Tab, Shift+Tab and Enter to reach every course page and open a reading. Focus stays visible throughout.
+- By hand: the plain pages use a light background and dark text.
 - `/handouts` as student A shows A's graded count. As student B it shows B's. Neither page contains the other's count. The script runs in local test mode and picks the two students the way `handout-test.ts` does.
 - `/handouts` as a signed-in person with no office shows the roster note and no handout links.
 - The instructor pins an announcement in the campus. A reload of `/announcements` shows it first, with no restart. After an unpin it is gone.
@@ -199,7 +199,4 @@ Code: `virtual_space/client/static/index.html` (the widths of `#game-col` and `#
 
 ## Open questions
 
-1. Which address do students get on the first day: the campus, as now, or `/home`?
-2. Should the plain site get an "Ask the TA" page in a later round? It would be a form that sends one question to the TA and shows the answer as a page, in the same conversation the student has in the campus. It needs TA-9 (several students at once), TA-3 (an answer as a full page) and TA-5 (history) first.
-3. Should the plain pages keep the dark colors of the existing reading pages, or get a light style?
-4. Should the reading list and the schedule on the plain site be open to anyone signed in, or only to students on the roster, as handouts are?
+1. Should the plain site get an "Ask the TA" page in a later round? It would be a form that sends one question to the TA and shows the answer as a page, in the same conversation the student has in the campus. It needs TA-9 (several students at once), TA-3 (an answer as a full page) and TA-5 (history) first.
