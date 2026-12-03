@@ -152,32 +152,26 @@ Code: `virtual_space/client/static/index.html` (the widths of `#game-col` and `#
 
 ### WEB-2. A home page with this week's updates at the top
 
-**From:** Site PR 1.3 · **Status:** Decide (suggested: do, with WEB-1) · **Size:** S · **Depends on:** WEB-1, ANN-3
+**From:** Site PR 1.3 · **Status:** Do this round · **Size:** S · **Depends on:** WEB-1, ANN-3
 
 **What changes.** `/home` is the first plain page. It puts what changed first, then what is due next, then a link to the latest lecture notes. It reads the course dates owned by section 06 (ANN-3, ANN-4) and the class announcements feed (ANN-1). It defines no dates and no rules of its own.
 
-**Options.**
-
-- **A. A home page in this order.** A few hours once WEB-1 and the course dates exist. A student who missed class sees what matters in one screen.
-- **B. No home page.** `/schedule` is the first plain page. Less work, but cancellations and deadline changes are then spread over two pages.
-- **C. Only in the campus.** ANN-1 and ANN-3 already put announcements and a "This week" line at the top of the campus panel. That covers students who can use the map and nobody else.
-
-**Suggested.** A, built together with WEB-1.
+**Decision.** Build option A with WEB-1. A student can check cancellations, deadlines and lecture notes from the home page.
 
 **How it should behave.**
 
 1. The page shows four blocks in this order, each under its own heading: "What changed", "Due next", "Latest lecture notes", "More".
 2. **What changed** lists, in this order:
-   - each class in the next 14 days that the course dates mark as cancelled, as "No class on Wed, Dec 2."
+   - each cancelled class from today through 13 days after today, including both dates, as "No class on Wed, Dec 2."
    - each due date that the course dates mark as changed, as "Homework 3 is now due Wed, Dec 9 (was Fri, Dec 4)." This line needs section 06 to keep the earlier date. If it does not, a changed deadline shows here only through the instructor's announcement.
    - the announcements posted in the last 7 days, newest first, at most three. Each shows its date and its first 280 characters, with a link "Read the full announcement" to its place on `/announcements`.
-   - If there is nothing to list: "Nothing has changed in the last week."
+   - If the schedule and announcements both loaded successfully and there is nothing to list: "Nothing has changed in the last week."
    - Last, a link "All announcements".
 3. **Due next** lists the next three due dates that are today or later, from the course dates, as "Wed, Dec 9: Homework 3", followed by "due today", "due tomorrow" or "in 5 days". With none it shows "Nothing is due." Below is a link "Full schedule" to `/schedule#next`.
 4. **Latest lecture notes** shows the topic of the week (the same text as the "This week" line of ANN-3) and a link to the deck of the most recent class held on or before today, with that class's date. Which deck belongs to which class comes from LIB-1. Until LIB-1 gives that link, the block shows only a link "All readings" to `/readings`.
-5. **More** links to "Your handouts" with a count such as "3 handouts, 1 not finished", lists the project repositories with the same names, descriptions and links as the Computer Lab, and ends with "Open the campus".
+5. **More** links to "Your handouts" with a count such as "3 handouts, 1 not finished", lists the project repositories with the same names, descriptions and links as the Computer Lab, and ends with "Enter Virtual Campus", linking to `/campus`.
 6. "Today" follows the rule of section 06: the date in the course time zone. All dates on the page are shown in that time zone.
-7. Each block fails alone. If the schedule cannot be read, "Due next" and "Latest lecture notes" each show "The schedule is unavailable right now." and the other blocks still show. The page status is 200.
+7. Each source can fail separately. If the schedule cannot be read, "What changed" shows "Could not check class cancellations or deadline changes." alongside any announcements that loaded. "Due next" and "Latest lecture notes" each show "The schedule is unavailable right now." If announcements cannot be read, "What changed" shows "Could not load announcements." alongside any schedule changes that loaded. Show "Nothing has changed in the last week." only when the schedule and announcements both loaded successfully. Show "Nothing is due." only when the schedule loaded successfully and has no upcoming due dates. The page status is 200.
 8. The page never shows another student's data. The handout count is your own.
 
 **Where in the code.**
@@ -189,10 +183,12 @@ Code: `virtual_space/client/static/index.html` (the widths of `#game-col` and `#
 **How we check it.**
 
 - With a test schedule holding a cancelled class next week and a due date in three days, `/home` shows the "No class on" line under "What changed" and the due date under "Due next" with "in 3 days".
+- Set today to a cancelled class date: the cancellation appears under "What changed". Repeat at 11 pm Central on that date: it still appears. The next day it is gone.
 - The instructor pins an announcement. A reload of `/home` shows it under "What changed". With the current time set eight days later (the date functions take the time as an argument, so a test can set it), it is no longer on `/home` and is still on `/announcements`.
 - With an empty schedule and no announcements, the page shows "Nothing has changed in the last week." and "Nothing is due."
 - At 11 pm Central time on a class day, that class still counts as today.
-- With the TA brain stopped, the page returns 200, the two schedule blocks show the unavailable line, and announcements and handouts still show.
+- With the TA brain stopped, the page returns 200. "What changed" shows "Could not check class cancellations or deadline changes." and any loaded announcements. The two schedule blocks show the unavailable line and handouts still show. Neither "Nothing has changed in the last week." nor "Nothing is due." appears.
+- Make only the announcements source fail: schedule changes still appear alongside "Could not load announcements." The page does not show "Nothing has changed in the last week."
 - The "Due next" items on `/home` equal what the "This week" line (ANN-3) shows in the campus for the same day.
 
 **Not included.** Unread counts and a notices bell (ANN-2). A calendar grid (ANN-4). A way to choose what the home page shows.
