@@ -345,27 +345,16 @@ The next three updates belong together. TA-9 is the main design, so it comes fir
 
 ### TA-8. See that the TA Office is busy before walking there, and wait in a queue
 
-**From:** PR 2.8, Site PR 1.4 · **Status:** Decide (suggested: only if the office stays one at a time) · **Size:** M · **Depends on:** TA-9, CAM-2
+**From:** PR 2.8, Site PR 1.4 · **Status:** Not this round · **Size:** M · **Depends on:** TA-9, CAM-2
 
-**What changes.** If the TA Office keeps its one-student rule, students need to see that it is taken before they walk over, and need a fair way to wait. PR 2.8 asked for this "until the TA can talk to several students at once".
+**Decision.** Choose option B: leave out the busy sign and office queue this round. TA-9 proposes an office that admits several students with separate private conversations, so students do not need to wait for the room to become free.
 
-**Options.**
-- **A. Build it.** Needed if TA-9 keeps the office one at a time (option A there). It costs a waiting list on the server and three small pieces of interface.
-- **B. Do not build it.** Right if TA-9 follows option B or C. The office is then never full, so there is nothing to show and nothing to wait for.
+If TA-9 keeps the one-student office instead, reopen this decision before implementation. CAM-2 must still show "in use" and stop the avatar in front of the occupied office, as its existing rule specifies.
 
-**Suggested.** B, because this draft suggests option B in TA-9. If the review of TA-9 keeps the one-student room, build A as follows.
+**How we check it.**
+- With TA-9 allowing several students in the office, two students can enter and use separate private conversations without an office waiting list.
+- Check CAM-2 and the TA-9 decision together before implementation. If the office stays limited to one student, this update needs a new decision.
 
-**How option A should behave.**
-1. The "TA Office" entry in the "Go to" menu (CAM-2) reads "TA Office (busy, 2 waiting)" while the office is taken. The padlock on the door stays.
-2. A student who clicks the office, walks into its door, or picks it in the menu while it is taken gets one message, the same in all three cases: "The TA is with another student." with the buttons "Join the queue" and "Not now". The message does not name the student inside.
-3. In the queue you see "You are 2nd in line for the TA Office." and a "Leave the queue" button. The number updates as the line moves.
-4. When the office frees, the first student in line gets "The TA Office is free." with a "Go now" button, and the door is held for them for 60 seconds. "Go now" walks them in. If they do not press it in time, they leave the line and the next student is offered the office.
-5. You leave the line by pressing the button, by disconnecting, or by entering the office.
-6. The line is kept in memory. A restart empties it.
-
-**Where in the code.** Campus: `server/rooms/MainRoom.ts` (an ordered list of student keys beside `soloRooms`; `blockedFor` lets the held student through; one message text in place of the two used today; new messages `taQueue { position, length }` and `taFree`), `client/src/main.ts` (the three pieces of interface, and the removal of the client's own "occupied" text).
-
-**How we check it.** With three students: the second and third join the line and see "1st" and "2nd". When the first leaves the office, the second is offered it and the third sees "1st". If the second does nothing for 60 seconds, the third is offered it.
 
 ### TA-7. The TA greets you in the TA Office, and there is a Leave button
 
