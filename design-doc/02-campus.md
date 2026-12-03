@@ -171,10 +171,10 @@ The avatar walks. It does not jump. Walking reuses code that already exists, kee
 2. The menu lists rooms in this order. The example uses a virtual student named Sam:
 
 ```
-My office           announcements and handouts
+My office           Open my handouts
 TA Office           ask the TA
-Library             course readings
-Computer Lab        project repositories
+Library             Find lecture notes
+Computer Lab        Find project repositories
 Common Area         the hall
 Classroom           closed (cannot be chosen)
 Prep Room           closed (cannot be chosen)
@@ -184,13 +184,13 @@ Offices
   ...
 ```
 
-3. The menu is built from the room list the server sends on join, so a new room appears in it with no change to the menu code. A row is the room's label and its `purpose` text (CAM-1). "My office" is the room the server names as your home. It is left out for a person with no office. The other offices follow in map order, each marked "virtual student" when one stands there.
+3. The menu is built from the room list the server sends on join, so a new room appears in it with no change to the menu code. A row is the room's label and its `purpose` text (CAM-1). The purpose text for My office, Library and Computer Lab uses the task labels shown above. "My office" is the room the server names as your home. It is left out for a person with no office. The other offices follow in map order, each marked "virtual student" when one stands there.
 4. The row of the room you are in is marked "you are here".
 5. A closed room is listed but cannot be chosen. It shows the short closed note from CAM-5.
 6. The TA Office row shows whether the office is free. The busy wording, and what choosing a busy office does, belong to TA-8 (section 04). Until TA-8 is built the row reads "in use", and choosing it walks you to the hall tile in front of the door. If TA-9 is built as this draft suggests, the office holds several students and is never busy, so the row is an ordinary one.
-7. Choosing a row closes the menu and sends the same `goto` message a click sends, with the arrival tile of that room. The avatar walks one tile every 130 milliseconds. The longest trip, from the first office to the TA Office, is about 50 tiles, so 6 to 7 seconds.
+7. Choosing a row closes the menu and sends the same `goto` message a click sends, with the arrival tile of that room. The avatar walks one tile every 130 milliseconds. The longest trip, from the first office to the TA Office, is about 50 tiles, so 6 to 7 seconds. Keep this speed for menu trips so the route stays easy to follow.
 8. The arrival tile is the room's spawn tile. If an AI character stands on that tile (the TA, a virtual student, later a personal agent), the arrival tile is two rows below it, so you stop in front of the character and not on top of it.
-9. Arriving shows that room's panel exactly as walking in does. Choosing Library brings up the reading list, which answers "find lecture notes". Opening your handouts from any room is OFF-1 (section 07).
+9. Arriving shows that room's panel exactly as walking in does. Choosing Library brings up the reading list and shows "Lecture notes are in the room panel." above the list. Opening your handouts from any room is OFF-1 (section 07).
 10. During the walk, a click or a movement key takes over, as today. If the walk cannot start, the map message says why (CAM-3).
 11. By keyboard: Tab reaches the button. Enter, Space or the Down arrow opens the menu. Pressing `G` while the cursor is not in a text field also opens it. Up and Down move through the rows and wrap around. Home and End jump to the first and last row. Enter chooses. Escape closes the menu and returns the keyboard to the button.
 12. A row that cannot be chosen can still be reached with the arrows, so a screen reader reads why. Enter on it does nothing.
@@ -204,7 +204,8 @@ Offices
 - Server: no new message. `handleGoto` in `virtual_space/server/rooms/MainRoom.ts` does the walking, as it does for a click.
 
 **How we check it.**
-- From your office choose Library: the avatar walks out, crosses the hall, stops inside the Library, and the reading list is in the panel.
+- From your office choose Library: the avatar walks out, crosses the hall, stops inside the Library, and the reading list and "Lecture notes are in the room panel." are visible.
+- Give a first-time student no walkthrough and ask them to open a lecture note. They can find "Library: Find lecture notes" in the menu, reach the Library and open a note from the panel.
 - With no mouse: press `G`, move down to Computer Lab, press Enter. The avatar arrives.
 - The Classroom and Prep Room rows show a closed note and cannot be chosen.
 - With a second test student inside the TA Office, the row reads "in use", and choosing it stops your avatar on the hall tile in front of the door.
@@ -212,7 +213,7 @@ Offices
 - Clicking "Go to" does not start a walk toward the tile under the button.
 - In a phone-sized window, tap the button and then a row: the avatar walks there.
 
-**Not included.** A search box. Walking to a classmate instead of a room. A faster walking speed for menu trips (see the open questions).
+**Not included.** A search box. Walking to a classmate instead of a room. A faster walking speed for menu trips.
 
 ### CAM-3. A click that cannot be walked to says why
 
@@ -414,7 +415,6 @@ The positions above are computed from the font sizes in the code. The builder ad
 
 ## Open questions
 
-1. CAM-2: is a walk of up to about 7 seconds from the "Go to" menu fast enough, or should a trip started from the menu move at double speed?
 2. CAM-3: the busy message proposed here does not name the student who is inside the TA Office. One of today's two messages does. Should the name be dropped?
 3. CAM-4: how many virtual students are on the live site? If students hold every office that has a character, there are none, and the greeting has nobody to say it until OFF-4 adds personal agents.
 4. CAM-5: is it enough that the closed-room notes are edited in the code and take effect at the next restart, or should the instructor be able to edit them from the instructor's panel?
