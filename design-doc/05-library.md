@@ -51,7 +51,7 @@ Code: `virtual_space/server/boards.ts` (`postToBoard`, `removeFromBoard`, `getBo
 
 ## What students reported
 
-- The shelf shows file names such as `topic03b-share` where a student expected a title such as "nanoGPT". There is no grouping and no hint of what is current. (PR 2.6) The shelf shows the manifest title. The title is the file name whenever the title box was left empty at upload. Not verified: that this is what happened for the decks on the live site, since this doc did not read the deployed manifest.
+- The shelf shows file names such as `topic03b-share` where a student expected a title such as "nanoGPT". There is no grouping and no hint of what is current. (PR 2.6) The shelf shows the manifest title. The title is the file name whenever the title box was left empty at upload. On the live site on Dec 3, `/api/materials` gave every reading a title equal to its id, and each deck checked has a real `<title>`, for example "STAT 689 Topic 3b: nanoGPT". So rule 1 of LIB-1 gives real titles.
 - On a 1024 by 768 screen the reading list shows only 4 of 17 readings. (PR 2.5) This is the 190 pixel box. PAN-1 (section 03) removes the fixed height. Grouping in LIB-1 shortens the list.
 - Long decks need a jump-to-section menu. (PR 2.6) One deck in the course material has 88 slides and several have more than 100.
 - A student wants to see which readings they have not opened yet: unread ones first with a "new" mark, and a count like "2 of 5 readings opened". (PR 5.2)
@@ -104,7 +104,7 @@ Code: `virtual_space/server/boards.ts` (`postToBoard`, `removeFromBoard`, `getBo
 
 ### LIB-2. A jump-to-section menu inside long decks
 
-**From:** PR 2.6 · **Status:** Decide (suggested: do, with TA-4) · **Size:** M · **Depends on:** none
+**From:** PR 2.6 · **Status:** Do this round · **Size:** M · **Depends on:** none
 
 **What changes.** Every place inside a reading gets a stable address, and the reading page gets a "Sections" menu that jumps to them. This section owns the addresses. TA-4 (section 04) uses them so a citation opens the reading at the right slide or passage.
 
@@ -113,7 +113,7 @@ Code: `virtual_space/server/boards.ts` (`postToBoard`, `removeFromBoard`, `getBo
 - **B. Addresses only.** A few hours. TA-4 works, but a student opening a deck from the shelf gets no menu.
 - **C. Nothing on the site.** The instructor adds a contents slide to each deck by hand. No code, but TA-4 cannot link to a slide, and every deck has to be edited.
 
-**Suggested.** A. The addresses have to be built for TA-4 anyway, and the menu is a small step on top of them.
+**Decision.** A. The addresses have to be built for TA-4 anyway, and the menu is a small step on top of them.
 
 **How it should behave.**
 
