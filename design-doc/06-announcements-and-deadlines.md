@@ -174,7 +174,7 @@ This is not an update of its own. It is the shared definition that ANN-3, ANN-4,
 4. Then the next due date: "Due Fri, Dec 4: HW 3". When the date is today it reads "Due today: HW 3". A due item with a link is a link that opens in a new tab. Two items on that date are both shown. With more, the line shows the first and "+2 more".
 5. Then a link "Outline", which opens the agenda reading in a new tab.
 6. The parts are separated by " · ". A full line looks like: "This week: Topic 3b, 3c · No class Wed, Dec 2 · Due Fri, Dec 4: HW 3 · Outline".
-7. The line takes at most two rows of text in the panel. What does not fit is cut with "…".
+7. The line takes at most two rows of text in the panel. If any text is cut with "…" or any due items are grouped as "+N more", show a "Show full update" button. It expands the full summary in place, including every cancellation and every item on the next due date, and changes to "Show less". Both actions work with the keyboard.
 8. The schedule is fetched when you join and each time you enter the Library. A new day starts at midnight US Central.
 9. When no agenda is marked, the line is not shown. When the schedule cannot be loaded, the line reads "Could not load the schedule. Retry" (PAN-3, section 03).
 10. The "up next" rows above the Library shelf are removed. The line carries the same news in every room.
@@ -187,6 +187,7 @@ This is not an update of its own. It is the shared definition that ANN-3, ANN-4,
 - A unit test for the week: on a Friday the label is "This week"; on the Saturday after it the label is "Next week" and `now.topics` come from the following Monday's week.
 - With a test agenda and a fixed date, the line reads exactly as in rule 6.
 - Mark Wednesday's row `cancelled`, upload the agenda, rejoin: the line shows "No class Wed, Dec 2".
+- Use long topics, two cancellations and three items on the next due date so the summary is shortened. Use Tab and Enter to activate "Show full update": every cancellation and due item is readable and its link works. Activate "Show less": the summary returns to two rows.
 - Upload an agenda with a date written without the year: the upload status names the line.
 - Stop the TA brain: the line reads "Could not load the schedule. Retry". Start it and press Retry: the line fills.
 
