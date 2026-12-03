@@ -212,7 +212,7 @@ The TA Office clock keeps its own warning. Section 04 (TA-9) decides whether tha
 
 ### PAN-5. A layout that works on phones
 
-**From:** PR 2.10 · **Status:** Decide (suggested: a smaller version) · **Size:** M · **Depends on:** CAM-2
+**From:** PR 2.10 · **Status:** Do this round · **Size:** M · **Depends on:** CAM-2
 
 **What changes.** Below a certain width the page stacks into one column, so the chat, the lists and the Send button are always on screen.
 
@@ -221,7 +221,7 @@ The TA Office clock keeps its own warning. Section 04 (TA-9) decides whether tha
 - **B. A stacked layout.** One column on narrow screens, with a switch between the map and the panel. Moving around relies on tapping a tile and on the "Go to" menu (CAM-2). About a day of work, almost all of it styling.
 - **C. Full touch support.** B plus on-screen arrows, pinch to zoom and dragging the map. Several days, and it needs testing on real phones.
 
-**Suggested.** B. It fixes what was reported, which is the sideways scroll and the missing Send button. The "Go to" menu already gives a dependable way to move without a keyboard, so on-screen arrows can wait.
+**Decision.** B. It fixes what was reported, which is the sideways scroll and the missing Send button. The "Go to" menu already gives a dependable way to move without a keyboard, so on-screen arrows can wait.
 
 **How it should behave (option B).**
 1. At 900 pixels wide or less, the page is one column with no sideways scroll, down to 360 pixels.
@@ -255,16 +255,17 @@ The TA Office clock keeps its own warning. Section 04 (TA-9) decides whether tha
 7. The idle screen and the idle warning are marked as a dialog and an alert. Focus moves into the dialog and stays there until it closes.
 8. Pressing `/` while the cursor is not in an input moves it to the chat input. Pressing Escape in the chat input returns the keyboard to the map, so the arrow keys walk again.
 9. Arrow keys that move the avatar do not also scroll the page.
+10. The turns restored by TA-5 are not read aloud when you join. Only messages that arrive after the join are announced.
 
 **Where in the code.** `virtual_space/client/static/index.html`: `role="log"` and `aria-live="polite"` on `#chat-log`, a label for the input, a visually hidden `aria-live` region, `role="img"` and `aria-label` on the game container, the focus styles. `virtual_space/client/src/main.ts`: writing to the status region from the notice, room-change and connection handlers; `aria-label` on the generated controls; the two keyboard shortcuts; `preventDefault` on arrow keys when they move the avatar; dialog semantics and a focus trap in the idle overlay. No server change.
 
 **How we check it.**
 - With VoiceOver or NVDA running, ask the TA a question: the reply is read aloud without moving focus.
 - Walk into the Library: "You are now in the Library" is read.
+- With a screen reader running and 24 restored TA turns, reload: none of the restored turns is read aloud, and the next TA reply is.
 - An automated accessibility scan of the page (axe) reports no critical or serious problems.
 - Unplug the mouse: sign in, open the "Go to" menu, reach the Library, open a reading, send a chat message, all by keyboard.
 
 ## Open questions
 
-1. PAN-5: do we build the stacked layout this round, or leave phones to the plain website (WEB-1)?
-2. PAN-4: is 15 minutes still the right idle time? It exists so the site can sleep. A longer time costs more running hours.
+1. PAN-4: is 15 minutes still the right idle time? It exists so the site can sleep. A longer time costs more running hours.
