@@ -134,6 +134,7 @@ Code: `virtual_space/server/rooms/MainRoom.ts` (`AgentRuntime`, `scheduleReplies
 7. The persona adds: "You are an AI assistant for this course. You are not the instructor and not a human teaching assistant. You do not assign, change or predict grades, and you cannot give extensions. Speak of the instructor in the third person."
 8. A logistics question whose words match no reading is no longer told it "is not covered by the course materials". That prompt now says: "No reading matched. If this is a logistics question, answer it from the logistics block."
 9. If the schedule cannot be loaded, the block says `SCHEDULE: not available`, and rule 2 makes the TA say it is not sure.
+10. Asked "Is there class today?" on a day whose row is not cancelled, the answer does not begin with a bare "Yes". It says the course outline lists a class today, gives its time, and adds: "A change posted only on Canvas may not be shown here."
 
 **Where the instructor edits the text.** The course rules are one Markdown file (grading, late work, how to submit, office hours, who to contact). The instructor uploads it with the existing "Add course material" form, ticking a new checkbox, "Course rules". Uploading again with the same id replaces it, and the next question uses the new text with no restart. Cancellations and due dates are edited in the schedule file (section 06). Announcements are pinned as today.
 
@@ -144,6 +145,8 @@ Code: `virtual_space/server/rooms/MainRoom.ts` (`AgentRuntime`, `scheduleReplies
 - The same test at 11 pm Central time still names that day, not the next one.
 - With the model and the same schedule: "Is there class today?" gets an answer that begins with "No". "Who decides my grade?" gets an answer that names the instructor and does not contain "I assign".
 - With no rules file, "How is homework graded?" gets "I am not sure" and a link to the outline.
+- With a rules file that grades homework by the number of handouts scored and the design doc by the coding agent's report, "How is homework graded?" quotes the homework line and does not mention the coding agent.
+- On a day whose row is not cancelled, "Is there class today?" gets the class time and the Canvas sentence, and does not begin with "Yes".
 - Upload a changed rules file and ask again without a restart: the answer quotes the new text.
 
 ### TA-2. Math, Markdown and code render in the chat
@@ -171,6 +174,7 @@ Code: `virtual_space/server/rooms/MainRoom.ts` (`AgentRuntime`, `scheduleReplies
 - A reply that contains `<script>` and a `javascript:` link shows both as plain text.
 - With the panel at its normal width, the page's scroll width does not grow when the table and the display equation arrive.
 - A reading page with math looks the same before and after the move to the shared module.
+- A reply with `$x$` inside inline code and inside a fenced block shows both as code, with no KaTeX element.
 
 **Not included.** Markdown in messages typed by students or said by virtual students. Syntax coloring. Streaming.
 
@@ -217,7 +221,7 @@ Code: `virtual_space/server/rooms/MainRoom.ts` (`AgentRuntime`, `scheduleReplies
 2. In the prompt each passage is numbered and labelled: `[2] from "nanoGPT", slide 23`. The words "part N" are gone from the prompt, so the model can no longer quote a passage number.
 3. The prompt asks the model to name the label in its sentence ("slide 23 of nanoGPT") and to put the passage number in square brackets after it.
 4. The reply carries `sources`: one entry for each passage given to the model, with its number, reading id, title, anchor, label, and `cited`, which is true when that number appears in the answer.
-5. The chat shows up to six chips: cited passages first, then the best matches. If the model cited nothing, the top three passages are shown. A chip reads "[2] nanoGPT · slide 23", or only the title when there is no label. Two passages with the same reading and anchor make one chip. If there are more than six, a last chip reads "+N more" and opens the rest.
+5. The chat shows up to six chips: cited passages first, then the best matches. If the model cited nothing, the top three passages are shown. A chip reads "[2] nanoGPT · slide 23", or only the title when there is no label. Two passages with the same reading and anchor make one chip. If there are more than six, a last chip reads "+N more". Clicking it shows the remaining chips in place, and that chip then reads "Show fewer".
 6. A chip is a link to `/api/materials/<id>/file#<anchor>` and opens in a new tab. With no anchor it opens the reading at the top.
 7. On the reading page, the slide or heading the link points to is scrolled into view and marked for a few seconds. That page behavior belongs to LIB-2.
 8. When a whole short reading was given to the model instead of passages, there is one chip with the title and no anchor.
@@ -225,7 +229,7 @@ Code: `virtual_space/server/rooms/MainRoom.ts` (`AgentRuntime`, `scheduleReplies
 
 **What cannot be done.**
 - **PDF.** The link can open a page, not a passage, and nothing is highlighted. The jump is done by the browser's own PDF viewer. Not verified: that every common browser honors `#page=N`. A scanned PDF with no text gives no passages at all.
-- **Decks without marked slides.** Not verified: that every course deck marks its slides with `section.slide`. A deck that does not is treated as plain text, and its chips open the top of the deck.
+- **Decks without marked slides.** Checked on the live site on Dec 3 for three decks (`topic01-share`, `topic03b-share`, `topic05a-share`): every slide is a `section.slide`. Not verified for the other decks. A deck that does not is treated as plain text, and its chips open the top of the deck.
 - **The exact sentence.** The brain searches text with the tags removed, which does not match the page character for character, so the page marks the slide or section, not the sentence.
 - **Old links.** If the instructor uploads a reading again with slides moved, a chip in an old conversation can open the wrong slide.
 
@@ -237,6 +241,7 @@ Code: `virtual_space/server/rooms/MainRoom.ts` (`AgentRuntime`, `scheduleReplies
 - The slug test cases of LIB-2 give the same anchors in the brain as on the reading page.
 - Ask a question answered on slide 3 of the test deck: a chip reads "slide 3", and clicking it opens the deck at that slide.
 - No reply and no chip contains the word "part" followed by a number.
+- A reply with nine sources from nine different places shows six chips and "+3 more". Clicking it shows all nine and "Show fewer".
 
 **Not included.** Highlighting a sentence. Anchors for plain text files.
 
@@ -345,7 +350,7 @@ The next three updates belong together. TA-9 is the main design, so it comes fir
 
 ### TA-8. See that the TA Office is busy before walking there, and wait in a queue
 
-**From:** PR 2.8, Site PR 1.4 · **Status:** Decide (suggested: only if the office stays one at a time) · **Size:** M · **Depends on:** TA-9, CAM-2
+**From:** PR 2.8, Site PR 1.4 · **Status:** Not this round · **Size:** M · **Depends on:** TA-9, CAM-2
 
 **What changes.** If the TA Office keeps its one-student rule, students need to see that it is taken before they walk over, and need a fair way to wait. PR 2.8 asked for this "until the TA can talk to several students at once".
 
@@ -353,7 +358,7 @@ The next three updates belong together. TA-9 is the main design, so it comes fir
 - **A. Build it.** Needed if TA-9 keeps the office one at a time (option A there). It costs a waiting list on the server and three small pieces of interface.
 - **B. Do not build it.** Right if TA-9 follows option B or C. The office is then never full, so there is nothing to show and nothing to wait for.
 
-**Suggested.** B, because this draft suggests option B in TA-9. If the review of TA-9 keeps the one-student room, build A as follows.
+**Decision.** B. PR 2.8 asked for a queue only until the TA can talk to several students at once, and TA-9 option B does that. If the review of TA-9 keeps the one-student room, build A as follows.
 
 **How option A should behave.**
 1. The "TA Office" entry in the "Go to" menu (CAM-2) reads "TA Office (busy, 2 waiting)" while the office is taken. The padlock on the door stays.
