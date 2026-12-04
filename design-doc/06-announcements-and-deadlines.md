@@ -96,11 +96,11 @@ This is not an update of its own. It is the shared definition that ANN-3, ANN-4,
 **What changes.** The latest announcements sit near the top of the side panel in every room, each with a title and a date. The full list is one click away. An announcement gains a title. The office board stops repeating the same list.
 
 **How it should behave.**
-1. Under the panel header, in every room, a card titled "Announcements" shows the latest three, newest first. Three, not five, to leave height for the chat.
+1. Under the panel header, in every room, a card titled "Announcements" shows the latest three that have not ended (rule 13), newest first. Three, not five, to leave height for the chat.
 2. Each is one line: the title, then the date it was posted, for example "No class on Dec 2 · Mon, Nov 30". A long title is cut with "…". The date is the US Central date.
 3. Clicking a line opens it in place: the full text, the signature and the time. Clicking again closes it.
 4. When there are more than three, a link under them reads "All announcements (7)". It opens the full list in a panel over the side panel, newest first, with a close button. Esc closes it.
-5. With no announcements the card reads "Nothing pinned yet.", as the office board does today.
+5. With no announcements, or none that have not ended, the card reads "Nothing pinned yet.", as the office board does today.
 6. The card folds to its title bar like the other cards (PAN-1, section 03).
 7. The instructor's Pin box gains a title box, at most 80 characters, with the placeholder "Title students will see". For the Announcements board, when the title is left empty the server uses the first line of the text, cut at 60 characters at a word end. Older posts with no title are shown the same way.
 8. When an announcement is pinned or unpinned, every connected client's card updates at once, in any room.
@@ -108,12 +108,13 @@ This is not an update of its own. It is the shared definition that ANN-3, ANN-4,
 10. A person with no office sees the card like everyone else.
 11. In student offices the room card no longer lists the announcements. Your own office keeps its Handouts list. In a classmate's office the room card is hidden unless another update puts something in it (section 07).
 12. The hint under the map no longer says that your room has an announcements board.
+13. The instructor's Pin box gains an optional "Show until" date and time. When only a date is given, the time is 11:59 pm US Central on that date. When the time passes, the announcement leaves the card by itself, with no reload, and stops counting on the bell (ANN-2). It stays in "All announcements", marked "ended". With no "Show until", an announcement stays until it is unpinned, as today.
 
 **Where in the code.**
-- `virtual_space/server/boards.ts`: `BoardItem` gains an optional `title`; `postToBoard` takes it. The date is the `ts` field that already exists.
-- `virtual_space/server/rooms/MainRoom.ts`: `handleAdmin` reads `title` on the `post` action and applies the default; a new room message `announcements { items }` is sent to each client in `onJoin` and to everyone after a post or an unpin; the `board` message gains `feed`, so the client can tell an office board from a room's own board; `bulletin` puts the title in front of the text it sends to the TA.
+- `virtual_space/server/boards.ts`: `BoardItem` gains an optional `title` and an optional `until` (a time); `postToBoard` takes them. The date is the `ts` field that already exists.
+- `virtual_space/server/rooms/MainRoom.ts`: `handleAdmin` reads `title` and `until` on the `post` action and applies the defaults; a new room message `announcements { items }` is sent to each client in `onJoin` and to everyone after a post or an unpin; the `board` message gains `feed`, so the client can tell an office board from a room's own board; `bulletin` puts the title in front of the text it sends to the TA.
 - `virtual_space/server/index.ts`: a new route `GET /api/announcements` returns the same list. The plain pages of WEB-1 read it, and so can a test script.
-- `virtual_space/client/src/main.ts` and `index.html`: the card, the full list, the title box, and `renderBoard` leaving out the pinned list when `feed` is the announcements feed.
+- `virtual_space/client/src/main.ts` and `index.html`: the card, the full list, the title box, the "Show until" box, a timer that takes an announcement off the card when its `until` passes, and `renderBoard` leaving out the pinned list when `feed` is the announcements feed.
 
 **How we check it.**
 - Pin an announcement with a title while one student stands in the Library and another in the hall: both see it at the top of the card within a second, with today's date, and both get the chat line with the title.
@@ -122,12 +123,14 @@ This is not an update of its own. It is the shared definition that ANN-3, ANN-4,
 - Unpin one: it leaves every client's card.
 - Join as a student who was offline during all of this: the card shows the same three.
 - Walk into your own office: the Handouts list is there, and the announcements are not listed a second time.
+- Pin one with "Show until" one minute ahead: when the minute passes it leaves every client's card with no reload, and "All announcements" still lists it, marked "ended".
+- Pin one with a "Show until" date and no time: it is on the card at 11:58 pm US Central that day and gone at 12:00 am.
 
-**Not included.** Marking what is new (ANN-2). Editing a pinned announcement. An end date for an announcement.
+**Not included.** Marking what is new (ANN-2). Editing a pinned announcement.
 
 ### ANN-2. A notices bell with an unread count
 
-**From:** PR 2.7 · **Status:** Do this round · **Size:** M · **Depends on:** BASE-1, ANN-1, OFF-1
+**From:** PR 2.7, PR 5.1 · **Status:** Do this round · **Size:** M · **Depends on:** BASE-1, ANN-1, OFF-1
 
 **What changes.** The panel header gets a bell with a number: how many announcements you have not seen plus how many handouts are new to you. The site remembers what you have seen, so the number is right when you come back after being offline.
 
@@ -163,7 +166,7 @@ This is not an update of its own. It is the shared definition that ANN-3, ANN-4,
 
 ### ANN-3. A "This week" line: the topic, what is due, a link to the outline
 
-**From:** PR 2.7, Site PR 1.3 · **Status:** Do this round · **Size:** M · **Depends on:** none
+**From:** PR 2.7, Site PR 1.3 · **Status:** Do this round · **Size:** M · **Depends on:** ANN-1
 
 **What changes.** One line above the announcements, in every room, says what the course is doing this week, whether a class is cancelled, what is due next, and links to the full outline. It is built from the schedule. This update also builds the schedule fields defined in "Course dates" above, and it replaces the "up next" rows in the Library.
 
@@ -178,8 +181,9 @@ This is not an update of its own. It is the shared definition that ANN-3, ANN-4,
 8. The schedule is fetched when you join and each time you enter the Library. A new day starts at midnight US Central.
 9. When no agenda is marked, the line is not shown. When the schedule cannot be loaded, the line reads "Could not load the schedule. Retry" (PAN-3, section 03).
 10. The "up next" rows above the Library shelf are removed. The line carries the same news in every room.
+11. Marking a class `cancelled` also pins an announcement by itself. After an agenda upload, for each `cancelled` row dated today or later that has no such announcement yet, the campus server pins one to the Announcements board: the title "No class on Wed, Dec 2", the row's Note as the text (or "Class is cancelled." when the Note is empty), the instructor's signature, and "Show until" the end of that date (ANN-1, rule 13). Uploading the same agenda again pins nothing new. If a later upload clears that row's Status, the announcement is unpinned.
 
-**Where in the code.** The TA brain and campus server changes listed under "Course dates". `virtual_space/client/src/main.ts`: a new `renderThisWeek` that reads `now` and `source` from `GET /api/agenda` and checks the reply's status; `renderUpNext` and its call in `renderShelf` are removed. `virtual_space/client/static/index.html`: the line, placed in the same card as the announcements, above them, and outside the part that folds.
+**Where in the code.** The TA brain and campus server changes listed under "Course dates". `virtual_space/client/src/main.ts`: a new `renderThisWeek` that reads `now` and `source` from `GET /api/agenda` and checks the reply's status; `renderUpNext` and its call in `renderShelf` are removed. `virtual_space/client/static/index.html`: the line, placed in the same card as the announcements, above them, and outside the part that folds. `virtual_space/server/index.ts`, route `POST /api/materials`: after an agenda upload succeeds, read the rows and pin or unpin the cancelled-class announcements of rule 11 through `virtual_space/server/boards.ts`. Each such post carries the row's date in a field `agendaDate`, so a second upload can tell it is already pinned.
 
 **How we check it.**
 - A unit test for `parseAgenda`: an agenda with the three new columns gives the right `status`, `note`, `due` and `topics`; an agenda without them parses as before; a Status of "maybe" is reported as a problem.
@@ -187,6 +191,7 @@ This is not an update of its own. It is the shared definition that ANN-3, ANN-4,
 - A unit test for the week: on a Friday the label is "This week"; on the Saturday after it the label is "Next week" and `now.topics` come from the following Monday's week.
 - With a test agenda and a fixed date, the line reads exactly as in rule 6.
 - Mark Wednesday's row `cancelled`, upload the agenda, rejoin: the line shows "No class Wed, Dec 2".
+- Mark Wednesday's row `cancelled` with the Note "Watch the recording" and upload: one announcement "No class on Wed, Dec 2" appears in every client's card with that text. Upload the same agenda again: still one. Clear the Status cell and upload: the announcement is gone.
 - Upload an agenda with a date written without the year: the upload status names the line.
 - Stop the TA brain: the line reads "Could not load the schedule. Retry". Start it and press Retry: the line fills.
 
@@ -248,6 +253,4 @@ This is not an update of its own. It is the shared definition that ANN-3, ANN-4,
 
 1. In the agenda, does the Homework cell mean "assigned at this class" or "due at this class"? The Library shows it after the word "due" today. This doc treats it as assigned, and puts due dates in the new Due column.
 2. Is the file marked as the course agenda on the live site the full course outline? If not, where should the "Outline" link go?
-3. When a class is cancelled, should the instructor both mark the agenda row and pin an announcement, or should marking the row `cancelled` pin a short announcement by itself?
-4. On Saturday and Sunday the line switches to "Next week". Is that right, or should it stay on the week that is ending?
-5. Should announcements carry an end date, so "Assignment 3 due today" leaves the card by itself the next day?
+3. On Saturday and Sunday the line switches to "Next week". Is that right, or should it stay on the week that is ending?

@@ -66,7 +66,7 @@ There are three clocks, and only one of them warns you.
 
 Moving the mouse does not count as activity for the idle disconnect. Neither does reading a reading or a handout in another tab. The disconnect screen says "Your conversation is saved." The TA brain does keep the conversation, but nothing puts it back on your screen.
 
-Not verified: after you press Rejoin, the map may stop following your new avatar, because the code that starts following runs only once.
+After you press Rejoin, the map stops following your avatar. Rejoin gives you a new avatar, but the scene turns on following once, with a `following` flag that is never reset, so the camera stays on the old, removed avatar.
 
 Code: `virtual_space/client/src/main.ts` (the idle timer and overlay); `virtual_space/server/rooms/MainRoom.ts` (`sweepSoloRooms`, `HOME_IDLE_MS`, `SOLO_WARN_MS`, `SOLO_IDLE_MS`).
 
@@ -189,7 +189,7 @@ The "Go to", "Help" and "My avatar" buttons are not in the panel. They sit at th
 
 **From:** PR 5.4 · **Status:** Do this round · **Size:** S · **Depends on:** none
 
-**What changes.** You get a warning two minutes before the page disconnects you, and one minute before the server walks your avatar home. More kinds of activity count as being present.
+**What changes.** You get a warning two minutes before the page disconnects you, and one minute before the server walks your avatar home. More kinds of activity count as being present. The idle time stays at 15 minutes.
 
 **How it should behave.**
 1. After 13 minutes without activity, a bar appears across the top of the panel: "Still there? You will be disconnected in 2:00." with a "Stay connected" button. The time counts down.
@@ -198,9 +198,10 @@ The "Go to", "Help" and "My avatar" buttons are not in the panel. They sit at th
 4. While the bar is showing, the browser tab's title reads "Still there? (campus)" so the warning can be seen from another tab. The title goes back when the bar goes.
 5. If the 15 minutes run out, the disconnect screen appears as today. Its second line becomes "The campus stops running when nobody is using it. Press Rejoin to come back." Once TA-5 is built, your TA conversation is shown again after you rejoin.
 6. One minute before the server walks you home, you get a chat line: "You will be walked back to your office in 1 minute. Move or chat to stay."
-7. After Rejoin, the map follows your new avatar. Not verified that this is broken today. If it is, fix it here.
+7. After Rejoin, the map follows your new avatar. This is broken today (see "Idle rules") and is fixed here.
+8. With the campus open in more than one tab of the same browser, activity or "Stay connected" in any tab restarts the 15 minutes in every tab and removes the bar in all of them.
 
-**Where in the code.** `virtual_space/client/src/main.ts`: the idle timer (a second threshold at 13 minutes, the bar, the extra activity events with a throttle, the tab title), the overlay text, and the camera-follow guard in the scene. `virtual_space/server/rooms/MainRoom.ts`: a warning step before `HOME_IDLE_MS`, in the same sweep that walks students home.
+**Where in the code.** `virtual_space/client/src/main.ts`: the idle timer (a second threshold at 13 minutes, the bar, the extra activity events with a throttle, the tab title, a `BroadcastChannel` that shares the last activity time between tabs), the overlay text, and the camera-follow guard in the scene. `virtual_space/server/rooms/MainRoom.ts`: a warning step before `HOME_IDLE_MS`, in the same sweep that walks students home.
 
 The TA Office clock keeps its own warning. Section 04 (TA-9) decides whether that clock stays.
 
@@ -209,6 +210,7 @@ The TA Office clock keeps its own warning. Section 04 (TA-9) decides whether tha
 - Moving the mouse during the countdown removes the bar.
 - Stand in the Library without moving, with the walk-home time set to 2 minutes: the warning line arrives at 1 minute and the walk happens at 2.
 - After a forced disconnect and Rejoin, walking moves the view with the avatar.
+- Open the campus in two tabs and wait until the bar shows in both. Press "Stay connected" in one: the bar goes in both, and neither tab disconnects.
 
 ### PAN-5. A layout that works on phones
 
@@ -267,4 +269,3 @@ The TA Office clock keeps its own warning. Section 04 (TA-9) decides whether tha
 ## Open questions
 
 1. PAN-5: do we build the stacked layout this round, or leave phones to the plain website (WEB-1)?
-2. PAN-4: is 15 minutes still the right idle time? It exists so the site can sleep. A longer time costs more running hours.

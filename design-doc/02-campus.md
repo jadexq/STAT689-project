@@ -212,7 +212,7 @@ Offices
 - Clicking "Go to" does not start a walk toward the tile under the button.
 - In a phone-sized window, tap the button and then a row: the avatar walks there.
 
-**Not included.** A search box. Walking to a classmate instead of a room. A faster walking speed for menu trips (see the open questions).
+**Not included.** A search box. Walking to a classmate instead of a room. A faster walking speed for menu trips: a walk of up to about 7 seconds is fast enough, so menu trips use the normal speed.
 
 ### CAM-3. A click that cannot be walked to says why
 
@@ -414,8 +414,7 @@ The positions above are computed from the font sizes in the code. The builder ad
 
 ## Open questions
 
-1. CAM-2: is a walk of up to about 7 seconds from the "Go to" menu fast enough, or should a trip started from the menu move at double speed?
-2. CAM-3: the busy message proposed here does not name the student who is inside the TA Office. One of today's two messages does. Should the name be dropped?
-3. CAM-4: how many virtual students are on the live site? If students hold every office that has a character, there are none, and the greeting has nobody to say it until OFF-4 adds personal agents.
-4. CAM-5: is it enough that the closed-room notes are edited in the code and take effect at the next restart, or should the instructor be able to edit them from the instructor's panel?
-5. CAM-7: do we build option B this round, or leave avatars as they are after CAM-4?
+1. CAM-3: the busy message proposed here does not name the student who is inside the TA Office. One of today's two messages does. Should the name be dropped?
+2. CAM-4: how many virtual students are on the live site? If students hold every office that has a character, there are none, and the greeting has nobody to say it until OFF-4 adds personal agents.
+3. CAM-5: is it enough that the closed-room notes are edited in the code and take effect at the next restart, or should the instructor be able to edit them from the instructor's panel?
+4. CAM-7: do we build option B this round, or leave avatars as they are after CAM-4?

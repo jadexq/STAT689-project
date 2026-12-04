@@ -182,6 +182,9 @@ Examples of rule 2: "## 5. Tooling" gives `#sec-5-tooling`. "### What attention 
 - Reload the page, and restart the server: the count is still 1.
 - A second student sees "0 of 5".
 - Download a reading with the "↓" link: it counts as opened.
+- Fold a topic group of three unopened readings, then open one of them: the folded heading changes from "Topic 3 (3, 3 new)" to "Topic 3 (3, 2 new)".
+- Sign in as the instructor and open a reading: the shelf shows no count and no pills, and no student record is created for the instructor.
+- Make saving the record fail in a test, for example with a read-only data folder: the reading still opens, and the count does not change.
 
 **Not included.** How far you read, or how long. A way to mark a reading unread again.
 
@@ -271,8 +274,7 @@ Examples of rule 2: "## 5. Tooling" gives `#sec-5-tooling`. "### What attention 
 
 ## Open questions
 
-1. Inside a topic group, should unopened readings move to the top (as LIB-3 says, following PR 5.2), or should decks always stay in lecture order and only carry the "new" mark?
-2. Should the instructor be able to remove a reading from the instructor's panel? Today a reading uploaded under a wrong file name stays on the shelf, and in the TA's answers, for good.
-3. Is "Topic 3" enough as a group heading, or should each group have a name, such as "Topic 3: GPT from scratch"? Names would need one more small list for the instructor to keep.
-4. A slide address counts every slide, so it matches the page number students see only when the deck's Lecture view is off. Is that acceptable, or should links open the deck with Lecture view off every time?
-5. On the question board, should the TA be allowed to post a first answer when nobody has replied after a day?
+1. Should the instructor be able to remove a reading from the instructor's panel? Today a reading uploaded under a wrong file name stays on the shelf, and in the TA's answers, for good.
+2. Is "Topic 3" enough as a group heading, or should each group have a name, such as "Topic 3: GPT from scratch"? Names would need one more small list for the instructor to keep.
+3. A slide address counts every slide, so it matches the page number students see only when the deck's Lecture view is off. Is that acceptable, or should links open the deck with Lecture view off every time?
+4. On the question board, should the TA be allowed to post a first answer when nobody has replied after a day?

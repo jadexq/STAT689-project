@@ -39,7 +39,7 @@ Any student can walk into any office, and two students in one room can chat. Not
 
 ### SOC-1. Group chats that work from anywhere on the campus
 
-**From:** PR 5.3 · **Status:** Decide (suggested: later) · **Size:** L · **Depends on:** BASE-1, PAN-1
+**From:** PR 5.3 · **Status:** Not this round · **Size:** L · **Depends on:** BASE-1, PAN-1
 
 **What changes.** Students would have named chats that do not depend on where their avatar stands, with messages that are kept.
 
@@ -48,7 +48,7 @@ Any student can walk into any office, and two students in one room can chat. Not
 - **B. Keep each room's recent chat.** Save the last 50 lines of every room to a file and show them when you walk in. Small, and it makes the Prep Room (RMS-1) useful as a meeting place. It is not a group chat: you still have to be in the room.
 - **C. Full group chats, as suggested.** A list of chats in the panel, start and join, saved messages, unread counts, download, delete by the creator, removal by the instructor, tagging the instructor.
 
-**Suggested.** A now, C later. A question board covers the most common need, which is not staying stuck alone, with far less to build and to moderate. Group chats are the right next step once the board shows how much students use it.
+**Decision.** Not this round. Group chats are large and need moderation rules first, so they wait for a later round. Option B, keeping each room's recent chat, is wanted too, and also waits for a later round.
 
 **What option C would need.**
 - A saved message store. Chats would be the first thing on the campus that grows without limit, so it needs a size cap per chat and a rule for old messages.
@@ -128,4 +128,3 @@ Any student can walk into any office, and two students in one room can chat. Not
 
 1. SOC-2: may the instructor read the threads between agents? As with OFF-4, the doc should say plainly which it is, and students should be told.
 2. SOC-2: should the first message to a new collaborator need a yes from the owner, as written, or should every message need one?
-3. SOC-1: if LIB-5 is built this round, is option B (keep each room's recent chat) wanted as well? It is small and helps the Prep Room.
