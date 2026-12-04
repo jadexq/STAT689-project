@@ -217,28 +217,32 @@ Code: `virtual_space/server/rooms/MainRoom.ts` (`AgentRuntime`, `scheduleReplies
 2. In the prompt each passage is numbered and labelled: `[2] from "nanoGPT", slide 23`. The words "part N" are gone from the prompt, so the model can no longer quote a passage number.
 3. The prompt asks the model to name the label in its sentence ("slide 23 of nanoGPT") and to put the passage number in square brackets after it.
 4. The reply carries `sources`: one entry for each passage given to the model, with its number, reading id, title, anchor, label, and `cited`, which is true when that number appears in the answer.
-5. The chat shows up to six chips: cited passages first, then the best matches. If the model cited nothing, the top three passages are shown. A chip reads "[2] nanoGPT · slide 23", or only the title when there is no label. Two passages with the same reading and anchor make one chip. If there are more than six, a last chip reads "+N more" and opens the rest.
-6. A chip is a link to `/api/materials/<id>/file#<anchor>` and opens in a new tab. With no anchor it opens the reading at the top.
-7. On the reading page, the slide or heading the link points to is scrolled into view and marked for a few seconds. That page behavior belongs to LIB-2.
+5. The chat shows up to six chips: cited passages first, then the best matches. If the model cited nothing, the top three passages are shown. A chip reads "[2] nanoGPT · slide 23", or "[2] nanoGPT" when there is no label. Keep a separate chip for each cited number, even at the same anchor. Group only uncited matches by reading and anchor. If there are more than six, a last chip reads "+N more" and opens the rest.
+6. An uncited chip is a link to `/api/materials/<id>/file#<anchor>` and opens in a new tab. With no anchor it opens the reading at the top.
+7. For each cited number, save the passage text and a hash of the reading file used to index it. Show the numbered text under "View cited passage" beside the chip. The chip opens a saved citation in a new tab, identified by the TA turn id and passage number.
+   - If the file has changed or is missing, show the saved excerpt and "Reading changed or unavailable." Skip the old anchor.
+   - For an unchanged HTML deck or Markdown reading, use the LIB-2 anchor. Within that slide or section, match the saved passage against the visible text, treating runs of whitespace as one space. If it matches exactly once, scroll to the match and highlight it for a few seconds.
+   - With zero or multiple matches, keep the LIB-2 jump and show the numbered excerpt above the reading. With no anchor, show the excerpt and a link to the top of the reading. For a PDF, show the excerpt and a link to the cited page.
 8. When a whole short reading was given to the model instead of passages, there is one chip with the title and no anchor.
 9. The sources are saved with the TA's turn in the log, so restored history (TA-5), the answer page (TA-3) and "My conversations" (TA-6) show the same links.
 
 **What cannot be done.**
 - **PDF.** The link can open a page, not a passage, and nothing is highlighted. The jump is done by the browser's own PDF viewer. Not verified: that every common browser honors `#page=N`. A scanned PDF with no text gives no passages at all.
 - **Decks without marked slides.** Not verified: that every course deck marks its slides with `section.slide`. A deck that does not is treated as plain text, and its chips open the top of the deck.
-- **The exact sentence.** The brain searches text with the tags removed, which does not match the page character for character, so the page marks the slide or section, not the sentence.
-- **Old links.** If the instructor uploads a reading again with slides moved, a chip in an old conversation can open the wrong slide.
 
-**Where in the code.** Brain: `materials.ts` (`rawText` returns units with an anchor and a label instead of one string; `Passage` gains `anchor` and `label`; `buildIndex`, `passageBlock`), a small `anchors.ts` holding the slug rule, `skills/coach.ts` (prompt wording, the `sources` list), `logger.ts` (`logTurn` saves `sources`). Campus: `server/rooms/MainRoom.ts` (forward the `sources` objects, cap of six), `client/src/main.ts` (`addMsg` draws link chips).
+**Where in the code.** Brain: `materials.ts` (`rawText` returns units with an anchor and a label instead of one string; `Passage` gains `anchor` and `label`; `buildIndex`, `passageBlock`), a small `anchors.ts` holding the slug rule, `skills/coach.ts` (prompt wording, the `sources` list), `logger.ts` (`logTurn` saves `sources`). Campus: `server/rooms/MainRoom.ts` (forward all `sources` for "+N more"), `client/src/main.ts` (`addMsg` draws link chips). The campus server serves `/ta/answer/<turn id>/source/<number>` with the same access rules as TA-3. The LIB-2 reading script matches and highlights the passage.
 
 **How we check it.**
 - Index a test deck of five `section.slide` elements: every passage has an anchor from `slide-1` to `slide-5`, and none holds text from two slides.
 - Index a three-page test PDF: labels are "page 1" to "page 3".
 - The slug test cases of LIB-2 give the same anchors in the brain as on the reading page.
 - Ask a question answered on slide 3 of the test deck: a chip reads "slide 3", and clicking it opens the deck at that slide.
+- Cite two different passages under one heading. Before and after reload, each number opens and highlights its own passage.
+- Repeat one passage twice in the section, then test a passage with no visible match. In both cases the excerpt appears and neither passage is highlighted.
+- Replace a deck with reordered slides. An old citation shows the saved text and the warning without jumping to a slide.
 - No reply and no chip contains the word "part" followed by a number.
 
-**Not included.** Highlighting a sentence. Anchors for plain text files.
+**Not included.** Identifying which sentence within a cited passage the model used. Anchors for plain text files.
 
 ### TA-5. Chat history comes back after a reload
 
@@ -280,7 +284,7 @@ Code: `virtual_space/server/rooms/MainRoom.ts` (`AgentRuntime`, `scheduleReplies
 2. Each day has a heading such as "Monday, November 16, 2026". Each turn shows who spoke ("You" or "Virtual TA") and the time. TA answers are rendered as on the answer page (TA-3), with source links (TA-4).
 3. The page shows the newest 200 turns. A link at the bottom, "Show older", loads the 200 before them.
 4. A button at the top, "Download as Markdown", saves `ta-conversation-<today's date>.md` with every turn, not only those on the page. Each day heading also has a "Download this day" link.
-5. The file starts with a title line that holds your display name and the export date. Then, for each day, a `##` heading with the date, and for each turn a bold speaker label with the time (your display name, or "Virtual TA"), the text as it was written, and a "Sources:" line when there are any. Maths stays as `$...$`, so the file renders in any Markdown viewer that supports math.
+5. The file starts with a title line that holds your display name and the export date. Then, for each day, a `##` heading with the date, and for each turn a bold speaker label with the time (your display name, or "Virtual TA"), the text as it was written, and a "Sources:" line when there are any. In both downloads, each numbered citation is a Markdown link to its saved TA-4 citation, with the full site URL so it works from a local file. Maths stays as `$...$`, so the file renders in any Markdown viewer that supports math.
 6. The page and the file hold only your own conversation with the TA. They hold no room chat and no other student's turns.
 7. With no turns the page says: "You have not talked to the TA yet."
 8. If the brain cannot be reached the page says: "Your conversations could not be loaded right now. Try again in a minute."
@@ -291,10 +295,11 @@ Code: `virtual_space/server/rooms/MainRoom.ts` (`AgentRuntime`, `scheduleReplies
 **How we check it.**
 - After a few questions on two different days, the page shows two day groups in the right order.
 - The downloaded file opens in a Markdown viewer with both speakers labelled and the formulas intact.
+- Open both exports from disk while signed in. Each numbered link opens the same citation as in chat.
 - "Download this day" holds only that day's turns.
 - A second student's page shows none of the first student's turns.
 
-**Not included.** An instructor view of students' conversations. Search inside the page.
+**Not included.** An instructor view of students' conversations. Search inside the page. Defer deletion this round to focus on restoring and exporting history.
 
 The next three updates belong together. TA-9 is the main design, so it comes first. TA-8 is needed only under one of its options. TA-7 sits on top of both.
 
@@ -470,5 +475,4 @@ The next three updates belong together. TA-9 is the main design, so it comes fir
 2. Once students' TA conversations are private from each other, should the instructor keep seeing all of them live, as today? If yes, is the sentence "The instructor can read it" in the greeting the right way to say so?
 3. Who writes the course rules text for TA-1, and should the "course outline" link open the schedule reading in the Library or the plain schedule page of WEB-1?
 4. How many questions may be with the model at once? This draft says five. Not verified: which model service the deployed site uses, and its limits.
-5. Should a student be able to delete their TA conversation? This draft does not include it.
-6. Is 1,500 tokens for one answer acceptable for cost? It is two and a half times today's cap.
+5. (For the instructor) Is 1,500 tokens for one answer acceptable for cost? It is two and a half times today's cap.
