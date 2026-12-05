@@ -227,7 +227,7 @@ This is not an update of its own. It is the shared definition that ANN-3, ANN-4,
 
 ### ANN-5. An email reminder for a message left unread for three days
 
-**From:** PR 6.5 · **Status:** Decide (suggested: later) · **Size:** M · **Depends on:** ANN-2, OFF-4
+**From:** PR 6.5 · **Status:** Not this round · **Size:** M · **Depends on:** ANN-2, OFF-4
 
 **What changes.** Nothing this round, if the suggestion below is taken.
 
@@ -236,7 +236,7 @@ This is not an update of its own. It is the shared definition that ANN-3, ANN-4,
 - **B. Later.** Build the things a reminder would point at first, and count them in the bell.
 - **C. Never.** Rely on the bell and on the course's existing channels.
 
-**Suggested.** B, for four reasons.
+**Chosen.** B. Offices cannot receive messages yet and the site sends no email, so a reminder has nothing to point at until OFF-4 and SOC-2 exist. The four reasons:
 - There is nothing to remind about yet. Nobody can leave a message in an office today. Messages to a student arrive with OFF-4 and SOC-2.
 - The site sends no email. A mail service is a new outside dependency with its own account and its own failures.
 - The site sleeps when nobody is connected, so no timer runs on day three. A reminder would need a scheduled job outside the site that wakes it.

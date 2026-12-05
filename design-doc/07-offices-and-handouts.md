@@ -107,7 +107,7 @@ Code: `virtual_space/server/handouts.ts` (`resolveAssignment`, `saveRecord`, `st
 
 ### OFF-3. An end-of-course summary of the feedback you received
 
-**From:** PR 6.7 · **Status:** Decide (suggested: a smaller version) · **Size:** M · **Depends on:** TA-6, LIB-3
+**From:** PR 6.7 · **Status:** Do this round · **Size:** M · **Depends on:** TA-6, LIB-3
 
 **What changes.** At the end of the course a student can ask for a one-page recap of their semester on the campus.
 
@@ -118,7 +118,7 @@ The suggestion asks for a summary of feedback the student received on assignment
 - **B. A summary of instructor feedback.** The instructor would upload feedback for each student, and the site would summarize it. This is new private data on the site, with its own upload tool and its own rules about who may read it. Several days.
 - **C. Leave it.**
 
-**Suggested.** A now, with B noted for a later round. A gives each student something useful for review in the last week and adds no new private data.
+**Chosen.** A now, with B noted for a later round. The site holds no assignment feedback yet, so a recap of the student's own activity is the useful version this round. A gives each student something useful for review in the last week and adds no new private data.
 
 **How it should behave (option A).**
 1. The "My conversations" page (TA-6) has a button "Write my semester recap".
@@ -203,4 +203,3 @@ The agent is built on the machinery of the virtual students. A virtual student i
 1. OFF-4: may the instructor read a student's private conversation with their agent? Today every chat line on the campus is written to a server log the instructor can read. The doc should say plainly which it is. We suggest: the same rule as for TA conversations, stated on the welcome guide (CAM-1).
 2. OFF-4: what should the agent be called on the map? "(name)'s agent" is the default. Students could also name their own.
 3. OFF-4: is 100 model calls a day per agent the right cap?
-4. OFF-3: is the recap in option A useful to students as it is, or should this wait until there is instructor feedback to summarize (option B)?

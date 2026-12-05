@@ -155,7 +155,7 @@ If LIB-5 (a student discussion board, section 05) is approved, students' posts t
 
 ### RMS-2. An interview practice room with a mock interviewer
 
-**From:** PR 6.2 · **Status:** Decide (suggested: later) · **Size:** L · **Depends on:** OFF-4, TA-9
+**From:** PR 6.2 · **Status:** Not this round · **Size:** L · **Depends on:** OFF-4, TA-9
 
 **What changes.** A room where an AI interviewer runs a mock interview for a role such as AI engineer: it asks technical and behavioral questions one at a time, then gives feedback on the answers.
 
@@ -165,7 +165,7 @@ If LIB-5 (a student discussion board, section 05) is approved, students' posts t
 - **B. A pinned list of practice questions.** A few minutes of the instructor's time. The instructor pins interview questions to a board, and students practice with each other in the Prep Room (RMS-1). No AI.
 - **C. Build the interviewer.** Several days. See what it would need below.
 
-**Suggested.** A, with B as something the instructor can do at any time.
+**Chosen.** A, with B as something the instructor can do at any time. A mock interviewer is cheaper to try later as an instruction to each student's personal agent (OFF-4) than as a new room now.
 
 **What it would need.**
 
@@ -179,7 +179,7 @@ If LIB-5 (a student discussion board, section 05) is approved, students' posts t
 
 ### RMS-3. A monthly AI quiz
 
-**From:** PR 6.1 · **Status:** Decide (suggested: later) · **Size:** M · **Depends on:** none
+**From:** PR 6.1 · **Status:** Not this round · **Size:** M · **Depends on:** none
 
 **What changes.** Once a month, students take a short quiz on AI concepts and real-world uses. The top scorers are shown, and the instructor may give a small prize.
 
@@ -188,14 +188,14 @@ If LIB-5 (a student discussion board, section 05) is approved, students' posts t
 - **A. Later.** No work now. Plan it for the start of a semester.
 - **B. Build it now.** About a day or more, plus the instructor's time to write or check questions every month.
 
-**Suggested.** A.
+**Chosen.** A. The semester is ending, so a monthly quiz would run at most once now; it fits the start of the next course.
 
 **What it would need.**
 
 - Questions. Either the instructor writes them, or the model drafts them from the readings and the instructor checks every one before it goes out. A wrong answer key in a scored quiz is worse than no quiz.
 - A quiz format and an upload, like a handout bundle: questions, choices, the right answers, an opening and a closing date. The answer key must stay on the server.
 - Scoring and saved answers, one small file for each student, as the handouts already do.
-- A place to show results: the student's own score, and a top list. A top list shows names, so students would have to agree to be listed.
+- A place to show results: the student's own score, and a top list. The top list shows the five best scores. A name appears next to a score only if that student agreed to be listed. Otherwise the row reads "A classmate".
 - A room or a page to take it in. An ordinary page, like a handout page, works better than the map for a timed set of questions.
 - A decision on prizes. That is the instructor's call, not a software feature.
 
@@ -206,4 +206,3 @@ If LIB-5 (a student discussion board, section 05) is approved, students' posts t
 1. RMS-1: should the room keep the name "Prep Room", or be renamed "Meeting Room" when it opens?
 2. RMS-1: is it acceptable that a student cannot delete their own note in this version, with the instructor removing notes on request?
 3. RMS-1: should the instructor be able to read Prep Room chat live, as they can in the TA Office, or only the notes board?
-4. RMS-3: if the quiz is built later, may a top list show student names, or only scores?

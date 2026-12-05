@@ -364,7 +364,7 @@ The positions above are computed from the font sizes in the code. The builder ad
 
 ### CAM-7. Students choose how their avatar looks
 
-**From:** PR 6.6 · **Status:** Decide (suggested: a smaller version) · **Size:** M · **Depends on:** BASE-1, CAM-4
+**From:** PR 6.6 · **Status:** Do this round · **Size:** M · **Depends on:** BASE-1, CAM-4
 
 **What changes.** Each student picks how their avatar looks, so classmates can be told apart at a glance and the campus feels more like theirs.
 
@@ -373,7 +373,7 @@ The positions above are computed from the font sizes in the code. The builder ad
 - **B. A color and a mark.** You pick one of eight colors, and a mark drawn on the avatar: your initials or one of a few symbols. The choice is saved in your student record. About a day of work. It adds a few bytes of saved data per student. There is nothing to moderate, because every possible choice comes from a fixed list.
 - **C. A drawn character or a photo.** A bitmoji-style builder or a picture upload, as PR 6.6 asks. Several days of work, plus the problems listed below.
 
-**Suggested.** B. It gives most of what the suggestion wants, a look of your own that classmates learn to recognize, and it needs no new storage and nobody to review pictures.
+**Chosen.** B. It gives most of what the suggestion wants, a look of your own that classmates learn to recognize, and it needs no new storage and nobody to review pictures.
 
 **Why a photo upload waits.**
 - *Storage.* The site keeps its saved data as a few small text files and copies the whole folder to storage every couple of minutes. Pictures are far bigger than text. They would make every copy larger and slower.
@@ -418,4 +418,3 @@ The positions above are computed from the font sizes in the code. The builder ad
 2. CAM-3: the busy message proposed here does not name the student who is inside the TA Office. One of today's two messages does. Should the name be dropped?
 3. CAM-4: how many virtual students are on the live site? If students hold every office that has a character, there are none, and the greeting has nobody to say it until OFF-4 adds personal agents.
 4. CAM-5: is it enough that the closed-room notes are edited in the code and take effect at the next restart, or should the instructor be able to edit them from the instructor's panel?
-5. CAM-7: do we build option B this round, or leave avatars as they are after CAM-4?

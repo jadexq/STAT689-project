@@ -113,7 +113,7 @@ Code: `virtual_ta/server/skills/classroom.ts`; `virtual_ta/server/router.ts` (`C
 
 ### CLS-2. A "what did we miss?" debate between student agents after class
 
-**From:** PR 6.8 · **Status:** Decide (suggested: later) · **Size:** L · **Depends on:** OFF-4, CLS-1, SOC-2
+**From:** PR 6.8 · **Status:** Not this round · **Size:** L · **Depends on:** OFF-4, CLS-1, SOC-2
 
 **What changes.** After class, the agents that attended would argue over the hardest points of the lecture and list the questions nobody asked.
 
@@ -122,7 +122,7 @@ Code: `virtual_ta/server/skills/classroom.ts`; `virtual_ta/server/router.ts` (`C
 - **B. A small first step now.** After the class summary is written, each attending agent adds one "question nobody asked" to a list on a Classroom board, with no back-and-forth between agents. One model call per agent.
 - **C. The full debate now.** Agents take turns for several rounds in the Classroom chat. Every turn is a model call for every agent, and somebody has to decide who speaks, when it stops, and what to do when agents repeat each other.
 
-**Suggested.** A. The idea rests on students shaping their own agents, and in this round a student shapes an agent only through a short brief and notes. A debate between nine agents that share one transcript and differ by a few lines of brief would mostly agree with itself. Option B is a fair next step once CLS-1 has run for a few classes and we have seen what the summaries look like.
+**Chosen.** A. The debate only works once students can shape their own agents, which needs OFF-4, CLS-1 and SOC-2 first. The idea rests on students shaping their own agents, and in this round a student shapes an agent only through a short brief and notes. A debate between nine agents that share one transcript and differ by a few lines of brief would mostly agree with itself. Option B is a fair next step once CLS-1 has run for a few classes and we have seen what the summaries look like.
 
 **What it would need.** A way for a student to give their agent a point of view, beyond the brief. A turn-taking rule and a hard cap on turns and cost. A place to show the debate and a short digest of it. A rule for what happens when an agent says something wrong about the lecture.
 
