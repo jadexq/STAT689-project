@@ -187,7 +187,7 @@ Examples of rule 2: "## 5. Tooling" gives `#sec-5-tooling`. "### What attention 
 
 ### LIB-4. A weekly AI newsletter on the Library board
 
-**From:** PR 6.3 · **Status:** Decide (suggested: a smaller version) · **Size:** M · **Depends on:** ANN-1
+**From:** PR 6.3 · **Status:** Do this round · **Size:** M · **Depends on:** ANN-1
 
 **What changes.** A short note on what is new in AI appears on the Library board each week. The question is who writes it.
 
@@ -196,7 +196,7 @@ Examples of rule 2: "## 5. Tooling" gives `#sec-5-tooling`. "### What attention 
 - **B. The instructor picks the links, the TA drafts, the instructor edits and pins.** The brain already has most of the drafting code in its unused announce skill. About a day. Every note is read by the instructor before students see it.
 - **C. The instructor writes it by hand.** No code. This works today with the Pin box.
 
-**Suggested.** B. It gives students the weekly note, keeps the instructor's judgment on what matters, and costs the instructor a few minutes. The site does no web crawling of its own.
+**Chosen.** B. The TA cannot search the web today, so A would need a new search tool and a timer that wakes a sleeping site, while B reuses the link reading the brain already has. It gives students the weekly note, keeps the instructor's judgment on what matters, and costs the instructor a few minutes. The site does no web crawling of its own.
 
 **How it should behave.**
 1. The "Pin to a board" box in the instructor's panel gains a button, "Draft from links".
@@ -226,7 +226,7 @@ Examples of rule 2: "## 5. Tooling" gives `#sec-5-tooling`. "### What attention 
 
 ### LIB-5. A student discussion board
 
-**From:** PR 6.4 · **Status:** Decide (suggested: do) · **Size:** M · **Depends on:** BASE-1, ANN-2
+**From:** PR 6.4 · **Status:** Do this round · **Size:** M · **Depends on:** BASE-1, ANN-2
 
 **What changes.** The Library gets a class question board. A student posts a question, classmates and the instructor reply, and everything is kept. It is the first place on the site where students write to each other outside live chat.
 
@@ -235,26 +235,27 @@ Examples of rule 2: "## 5. Tooling" gives `#sec-5-tooling`. "### What attention 
 - **B. Wait for group chats** (SOC-1, section 10). SOC-1 is large and this draft suggests leaving it for later, so students would have nothing this round.
 - **C. Use a forum outside the site** and pin a link on the Library board. No code. Students leave the campus and sign in somewhere else, and the TA and the bell know nothing about it.
 
-**Suggested.** A. It is small and it answers "nobody has to stay stuck alone". It is also the suggested first step toward SOC-1: if the class uses the board, group chats can reuse the same saved posts and rules.
+**Chosen.** A. It is small and it answers "nobody has to stay stuck alone". It is also the suggested first step toward SOC-1: if the class uses the board, group chats can reuse the same saved posts and rules.
 
 **How it should behave.**
 1. In the Library, under the Library board, the panel shows "Class questions": a text box with the placeholder "Ask the class a question", a counter such as "0 / 1000", an "Ask" button, and the questions, newest first.
 2. Under the box one line reads: "Everyone in the class can read this, with your name."
 3. A question shows its text, the author's display name, the date, and "N replies". Clicking it opens its replies, oldest first, and a reply box.
-4. A question or a reply is 1 to 1000 characters. The server trims it and cuts it at 1000.
+4. A question or a reply is 1 to 1000 characters. The box stops accepting text at 1000 characters and the counter turns red, so nothing is cut without the student seeing it. The server also trims it and cuts it at 1000.
 5. The server signs every post with the display name it holds for the sender. The browser never sends a name. The instructor's posts are signed with the name and "Instructor", as board posts are.
 6. A student must be standing in the Library to post or reply. Any signed-in student can do so. The instructor has no avatar, so the instructor reads, replies and removes from the instructor's panel, where the questions are listed with the other boards.
 7. A student can post or reply once every 30 seconds. A post sent sooner is refused.
-8. When a post is accepted the box clears, and everyone in the Library sees it without reloading. When it is refused the text stays in the box and a line under it gives the reason: "Walk into the Library to post.", "A post cannot be empty." or "Wait a moment before posting again."
+8. When a post is accepted the box clears, and everyone in the Library sees it without reloading. When it is refused the text stays in the box and a line under it gives the reason: "Walk into the Library to post.", "A post cannot be empty." or "Wait a moment before posting again." If the server does not answer within 10 seconds, the text stays in the box and the line reads "Could not send. Check your connection."
 9. Posts are shown as text, with the small formatting the boards already have: bold, inline code, and links that open in a new tab. HTML in a post is shown as text.
-10. Your own posts have a "Remove" link. The instructor sees "Remove" on every post. Removing a question removes its replies. Everyone in the Library sees it go.
-11. The board keeps the newest 200 questions and up to 50 replies on each. At 50 the reply box is replaced by "This question is full. Ask a new one."
+10. Your own posts have a "Remove" link. The instructor sees "Remove" on every post. Removing a question removes its replies. If the question has replies, "Remove" first asks "This also removes N replies. Remove?" and nothing happens on Cancel. Everyone in the Library sees it go.
+11. The board keeps every question. The panel shows the newest 50, with a "Show older questions" button that loads 50 more. A question takes up to 50 replies. At 50 the reply box is replaced by "This question is full. Ask a new one."
 12. A reply to your question adds one to the bell (ANN-2), with the entry "New reply to your question: (first words)". It stops counting when you open the question. How many replies you have seen on each of your questions is saved in the student record (BASE-1), field `repliesSeen`.
-13. The TA does not post or reply on this board.
+13. If a question has no reply 3 days after it was posted, the TA posts one reply from the course readings. The site sleeps when nobody is connected, so the check runs when the server starts and once an hour while it is awake. The reply is signed "TA" and ends with "Written by the TA. It can be wrong." The TA replies at most once to a question, never to a removed question, and never posts a question of its own. Its reply adds one to the asker's bell, like any reply.
 
 **Where in the code.**
 - Campus server, a new file `virtual_space/server/forum.ts`. Posts are saved as one line each in `forum.jsonl` in the data directory: `{ op: "post" or "reply" or "remove", feed, id, parent, by, author, text, ts }`. The file is only added to, and it is read back in order at start. `author` is the student key of BASE-1. It is never sent to a browser: each post goes out with `mine: true` or `false` for the person receiving it.
 - `virtual_space/server/rooms/MainRoom.ts`: three new room messages, `forumPost { feed, text }`, `forumReply { feed, parent, text }` and `forumRemove { feed, id }`, each answered by `forumAck { ok, note }`. The handlers check the sender's room with `roomAt`, the length and the 30 second rule, and that a remover is the author or the instructor. The list goes out with the `board` message for the Library and again after each change.
+- The 3-day check is in `forum.ts`. It asks the TA brain through `virtual_space/server/ta.ts` and saves the answer as a `reply` line with `by: "TA"`.
 - Every line and message carries a `feed`. This update accepts one feed, `library`. RMS-1 (section 09) plans notes in the Prep Room: it can add its feed here and use these messages without replies, so student posting is built once.
 - Client, `virtual_space/client/src/main.ts` and `index.html`: the list, the two boxes, the Remove links, and the same list with reply boxes in the instructor's panel.
 
@@ -266,8 +267,13 @@ Examples of rule 2: "## 5. Tooling" gives `#sec-5-tooling`. "### What attention 
 - A posts twice within 30 seconds: the second is refused.
 - A posts `<b>hi</b>`: B's screen shows those characters as text.
 - A leaves the Library, B replies to A's question: A's bell count goes up by one, and goes back down when A opens the question.
+- A pastes 1200 characters: the box holds 1000 and the counter is red.
+- A removes a question with two replies: the confirm line names 2 replies. On Cancel nothing changes.
+- With 60 questions saved, the panel shows 50. "Show older questions" shows the other 10.
+- A has the campus open in two tabs: a new post shows in both, and a post from the second tab within 30 seconds is refused.
+- A question with no reply, with the clock moved 3 days ahead: the TA posts exactly one reply, signed "TA". Restart the server: there is still one. A question with a student reply gets no TA reply.
 
-**Not included.** Private messages, group chats (SOC-1), anonymous posts, votes, attachments, editing a post, and an answer from the TA.
+**Not included.** Private messages, group chats (SOC-1), anonymous posts, votes, attachments, editing a post, and any TA post other than the one in step 13.
 
 ## Open questions
 
@@ -275,4 +281,3 @@ Examples of rule 2: "## 5. Tooling" gives `#sec-5-tooling`. "### What attention 
 2. Should the instructor be able to remove a reading from the instructor's panel? Today a reading uploaded under a wrong file name stays on the shelf, and in the TA's answers, for good.
 3. Is "Topic 3" enough as a group heading, or should each group have a name, such as "Topic 3: GPT from scratch"? Names would need one more small list for the instructor to keep.
 4. A slide address counts every slide, so it matches the page number students see only when the deck's Lecture view is off. Is that acceptable, or should links open the deck with Lecture view off every time?
-5. On the question board, should the TA be allowed to post a first answer when nobody has replied after a day?

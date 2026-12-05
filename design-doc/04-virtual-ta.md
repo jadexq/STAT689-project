@@ -422,7 +422,7 @@ The next three updates belong together. TA-9 is the main design, so it comes fir
 
 ### TA-11. Keep track of the topics each student finds hard
 
-**From:** PR 6.9 · **Status:** Decide (suggested: later) · **Size:** L · **Depends on:** TA-4, TA-5
+**From:** PR 6.9 · **Status:** Not this round · **Size:** L · **Depends on:** TA-4, TA-5
 
 **What changes.** The TA would keep, for each student, a running note of the topics they ask about again and again. The student would see their own list, the TA would use it to explain differently, and the instructor would see which topics the whole class finds hard.
 
@@ -431,7 +431,7 @@ The next three updates belong together. TA-9 is the main design, so it comes fir
 - **B. Class-level only, now.** Count questions by reading and section across the class, with no names, and show the instructor a weekly list. Small, and close to the question digest the brain already collects. It gives students nothing directly.
 - **C. The full version.** Per-student notes, a page for the student, and a view for the instructor. Large, and it stores a judgment about each student.
 
-**Suggested.** A, later. It waits on one decision that is not about code: who may see what. Does the instructor see each student's list, or only class totals? Does a student agree to it, and can they clear their list? Until that is answered there is nothing safe to build. It would then need: a small file of topic counts per student, a rule that turns a question into a topic, a page for the student, and a class summary for the instructor. TA-4 makes the second item cheap, because every answer will record which reading and section its passages came from. No extra model call is needed to count them.
+**Chosen.** A, later. Who may see each student's list must be agreed before anything is stored, and TA-4 makes the counting cheap once it exists. It waits on one decision that is not about code: who may see what. Does the instructor see each student's list, or only class totals? Does a student agree to it, and can they clear their list? Until that is answered there is nothing safe to build. It would then need: a small file of topic counts per student, a rule that turns a question into a topic, a page for the student, and a class summary for the instructor. TA-4 makes the second item cheap, because every answer will record which reading and section its passages came from. No extra model call is needed to count them.
 
 ### TA-12. Follow-up questions search every reading, not only the last one named
 
